@@ -8,6 +8,7 @@ on:
       - 'cpps.xml'
       - 'relations.rb'
       - 'relations.xml'
+      - 'classifications.xml'
       - 'CPP-*/cpp-*.xml'
 
 permissions:
@@ -46,7 +47,7 @@ jobs:
         env:
           API_TOKEN_GITHUB: ${{ steps.app-token.outputs.token }}
         with:
-          source-files: 'relations.json'
+          source-files: 'relations.json nodes.json cpp-links.json'
           destination-username: 'EOSC-EDEN'
           destination-repository: 'wp1-cpp-visualization'
           destination-branch: master
