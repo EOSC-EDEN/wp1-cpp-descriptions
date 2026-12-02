@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<relations>
+<relations xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="./.xml/relations.xsd">
+    <relation identifier="triggers" generated="true">
+        <inverse_of>triggered_by</inverse_of>
+    </relation>
     <relation identifier="triggered_by">
         <node>//cpp:triggerEvent/cpp:correspondingCPP/text()</node>
         <inverse_of>triggers</inverse_of>
-    </relation>
-    <relation identifier="triggers">
-        <inverse_of>triggered_by</inverse_of>
     </relation>
     <relation identifier="requires">
         <node>//cpp:relationship[cpp:relationshipType/text() = 'Requires']/cpp:relatedCPP/text()</node>
@@ -51,7 +51,7 @@
         <node>//cpp:relationship[cpp:relationshipType/text() = 'Alternative to']/cpp:relatedCPP/text()</node>
         <inverse_of>alternative_to</inverse_of>
     </relation>
-    <relation identifier="supplier_to_customer">
+    <relation identifier="supplier_to_customer" generated="true">
         <node>//cpp:output/cpp:customer/text()</node>
         <inverse_of>customer_to_supplier</inverse_of>
     </relation>
