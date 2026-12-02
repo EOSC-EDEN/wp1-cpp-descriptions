@@ -54,6 +54,14 @@ class RelationsExtractor
     end
   end
 
+  def cpp_links
+    result = {}
+    @relationships.each do |cpp_id, _|
+      result[cpp_id] = "https://eosc-eden.github.io/wp1-cpp-descriptions/#{cpp_id.downcase}.html"
+    end
+    result
+  end
+
   private
 
   # Loads the relation definitions from the given XML file.
@@ -254,4 +262,8 @@ File.write('relations.json', JSON.pretty_generate(@extractor.visible_relationshi
 
 puts 'Writing CPP information to nodes.json...'
 File.write('nodes.json', JSON.pretty_generate(@extractor.cpps))
+
+puts "Writing list of CPP links to cpp-links.json..."
+File.write('cpp-links.json', JSON.pretty_generate(@extractor.cpp_links))
+
 puts 'Done.'
