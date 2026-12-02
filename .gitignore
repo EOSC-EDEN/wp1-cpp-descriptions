@@ -2,3 +2,4 @@
 .chat-history
 relations.json
 relation_discrepancies.csv
+nodes.json

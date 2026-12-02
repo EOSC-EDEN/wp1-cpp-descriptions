@@ -3,3 +3,6 @@ Metrics/AbcSize:
 
 Metrics/MethodLength:
   Max: 30
+
+Metrics/CyclomaticComplexity:
+  Max: 10

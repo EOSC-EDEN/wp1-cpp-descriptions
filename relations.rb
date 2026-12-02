@@ -5,14 +5,15 @@ require 'csv'
 
 # Extracts CPP relationships and tracks discrepancies between inverse relations.
 class RelationsExtractor
-  attr_reader :relationships, :discrepancies, :relation_defs
+  attr_reader :relationships, :discrepancies, :relation_defs, :classification_mapper
 
   # Stores the relationships and discrepancies extracted from the CPPs.
   # @param relations_file [String] the path to the relations XML file
   # @param cpps_file [String] the path to the CPPs XML file
-  def initialize(relations_file, cpps_file)
+  def initialize(relations_file, cpps_file, classifications_file)
     @relation_defs = load_relation_defs(relations_file)
     @relationships = load_cpps(cpps_file)
+    @classification_mapper = load_classification_mapper(classifications_file)
     @discrepancies = []
   end
 
@@ -39,6 +40,18 @@ class RelationsExtractor
       result[cpp_id] = visible_relations
     end
     result
+  end
+
+  def cpps
+    @relationships.values.map do |cpp_info|
+      {
+        id: cpp_info[:identifier],
+        label: cpp_info[:identifier],
+        sub: cpp_info[:title],
+        logical_cluster: @classification_mapper[:logical][cpp_info[:classifications][:logical]],
+        oais_cluster: @classification_mapper[:oais][cpp_info[:classifications][:oais]]
+      }
+    end
   end
 
   private
@@ -76,6 +89,9 @@ class RelationsExtractor
     result
   end
 
+  # Extracts the information for a given CPP from its XML file.
+  # @param cpp_id [String] the ID of the CPP
+  # @return [Hash] a hash containing the CPP's identifier, title, classifications, and relations
   def extract_cpp_info(cpp_id)
     result = {}
     cpp_file = File.join(File.dirname(__FILE__), cpp_id, "#{cpp_id.downcase}.xml")
@@ -101,9 +117,28 @@ class RelationsExtractor
     cpp_file = File.join(File.dirname(__FILE__), cpp_id, "#{cpp_id.downcase}.xml")
     cpp_xml = File.read(cpp_file)
     cpp_doc = REXML::Document.new(cpp_xml)
+
     @relation_defs.each do |relation_id, relation|
       related_cpp_ids = extract_related_cpp_ids(relation, cpp_doc)
       result[relation_id] = related_cpp_ids
+    end
+
+    result
+  end
+
+  # Loads the classification mapper from the given XML file.
+  # @param classifications_file [String] the path to the classifications XML file
+  # @return [Hash] a hash mapping classification identifiers to their cluster and label
+  def load_classification_mapper(classifications_file)
+    result = {}
+    classifications_xml = File.read(classifications_file)
+    classifications_doc = REXML::Document.new(classifications_xml)
+    classifications_doc.elements.each('//classification') do |classification|
+      identifier = classification.attributes['identifier']
+      cluster = classification.attributes['cluster'].to_sym
+      label = classification.elements['label']&.text
+      result[cluster] ||= {}
+      result[cluster][label] = identifier
     end
     result
   end
@@ -125,6 +160,7 @@ class RelationsExtractor
   # @return [void] reports discrepancies or generates inverse relationships as needed
   def check_inverse_relationship(cpp_id, relation_id, related_cpp_id)
     return unless relation_has_node?(relation_id)
+
     inverse_relation_id = @relation_defs.dig(relation_id, :inverse_of)
     return unless inverse_relation_id
 
@@ -185,17 +221,19 @@ end
 
 relations_file = File.join(File.dirname(__FILE__), 'relations.xml')
 cpps_file = File.join(File.dirname(__FILE__), 'cpps.xml')
+classifications_file = File.join(File.dirname(__FILE__), 'classifications.xml')
 
 puts 'Initializing RelationsExtractor...'
 puts "Relations file: #{relations_file}"
 puts "CPPs file: #{cpps_file}"
-@extractor = RelationsExtractor.new(relations_file, cpps_file)
+puts "Classifications file: #{classifications_file}"
+
+@extractor = RelationsExtractor.new(relations_file, cpps_file, classifications_file)
 
 puts 'Finding discrepancies...'
 @extractor.find_discrepancies
 puts "Discrepancies found: #{@extractor.discrepancies.size}"
 
-# Output discrepancies
 puts 'Writing discrepancies to relation_discrepancies.csv...'
 CSV.open('relation_discrepancies.csv', 'w') do |file|
   file << ['CPP', 'Relation', 'Related CPP', 'Relation Type', 'Missing Inverse Relation']
@@ -210,7 +248,10 @@ CSV.open('relation_discrepancies.csv', 'w') do |file|
   end
 end
 
-# Output the relationships hash to a file
+puts 'Writing relationships to relations.json...'
 require 'json'
 File.write('relations.json', JSON.pretty_generate(@extractor.visible_relationships))
+
+puts 'Writing CPP information to nodes.json...'
+File.write('nodes.json', JSON.pretty_generate(@extractor.cpps))
 puts 'Done.'
