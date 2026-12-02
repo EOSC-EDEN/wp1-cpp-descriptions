@@ -1,4 +1,4 @@
-name: Generate HTML from CPP XML
+name: Generate Visualization data from CPP XMLs
 
 on:
   push:
