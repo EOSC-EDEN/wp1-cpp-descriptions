@@ -1,0 +1,55 @@
+name: Generate Visualization data from CPP XMLs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'cpps.xml'
+      - 'relations.rb'
+      - 'relations.xml'
+      - 'classifications.xml'
+      - 'CPP-*/cpp-*.xml'
+
+permissions:
+  contents: write
+
+jobs:
+  generate-visualization:
+    if: github.actor != 'github-actions[bot]'
+    name: Generated data files for CPP Visualization Tool
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.ACTION_BOT_APP_ID }}
+          private-key: ${{ secrets.ACTION_BOT_PRIVATE_KEY }}
+      
+      - name: Set up ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Run the relations.rb script
+        run: ruby relations.rb
+
+      - name: push the generated data files to the visualization tool repository
+        uses: nkoppel/push-files-to-another-repository@v1.1.4
+        env:
+          API_TOKEN_GITHUB: ${{ steps.app-token.outputs.token }}
+        with:
+          source-files: 'relations.json nodes.json cpp-links.json'
+          destination-username: 'EOSC-EDEN'
+          destination-repository: 'wp1-cpp-visualization'
+          destination-branch: master
+          commit-email: 'github-actions[bot]@users.noreply.github.com'
+          commit-message: "Updated data from CPP descriptions repository"
