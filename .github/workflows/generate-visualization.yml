@@ -54,3 +54,4 @@ jobs:
           user_email: 'github-actions[bot]@users.noreply.github.com'
           user_name: 'github-actions[bot]'
           commit_message: 'Updated data from CPP descriptions repository'
+          retry_attempts: 0
