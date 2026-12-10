@@ -52,5 +52,5 @@ jobs:
           destination_repo: 'EOSC-EDEN/wp1-cpp-visualization'
           destination_branch: master
           user_email: 'github-actions[bot]@users.noreply.github.com'
-          user_name: 'EOSC-EDEN Action Bot'
+          user_name: 'github-actions[bot]'
           commit_message: 'Updated data from CPP descriptions repository'
