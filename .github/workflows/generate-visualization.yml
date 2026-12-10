@@ -44,13 +44,13 @@ jobs:
         run: ruby relations.rb
 
       - name: push the generated data files to the visualization tool repository
-        uses: nkoppel/push-files-to-another-repository@v1.1.4
+        uses: dobbelina/multi_file_bandit@main
         env:
           API_TOKEN_GITHUB: ${{ steps.app-token.outputs.token }}
         with:
-          source-files: 'relations.json nodes.json cpp-links.json'
-          destination-username: 'EOSC-EDEN'
-          destination-repository: 'wp1-cpp-visualization'
-          destination-branch: master
-          commit-email: 'github-actions[bot]@users.noreply.github.com'
-          commit-message: "Updated data from CPP descriptions repository"
+          source-file: 'relations.json,nodes.json,cpp-links.json,relation_discrepancies.csv'
+          destination_repo: 'EOSC-EDEN/wp1-cpp-visualization'
+          destination_branch: master
+          user_email: 'github-actions[bot]@users.noreply.github.com'
+          user_name: 'EOSC-EDEN Action Bot'
+          commit_message: 'Updated data from CPP descriptions repository'
