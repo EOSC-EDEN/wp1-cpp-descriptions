@@ -48,7 +48,7 @@ jobs:
         env:
           API_TOKEN_GITHUB: ${{ steps.app-token.outputs.token }}
         with:
-          source-file: 'relations.json,nodes.json,cpp-links.json,relation_discrepancies.csv'
+          source_file: 'relations.json,nodes.json,cpp-links.json,relation_discrepancies.csv'
           destination_repo: 'EOSC-EDEN/wp1-cpp-visualization'
           destination_branch: master
           user_email: 'github-actions[bot]@users.noreply.github.com'
