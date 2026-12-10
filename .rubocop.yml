@@ -1,0 +1,8 @@
+Metrics/AbcSize:
+  Max: 25
+
+Metrics/MethodLength:
+  Max: 30
+
+Metrics/CyclomaticComplexity:
+  Max: 10
